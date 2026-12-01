@@ -754,6 +754,7 @@ System.out.println(Arrays.toString(objetos));`
         title: 'Ordenamiento en Burbuja',
         icon: 'bi-bubble',
         group: 'Métodos de ordenamiento',
+        viz: 'burbuja',
         lead: 'Compara pares vecinos e intercambia los que estén en orden incorrecto.',
         body: [
             'El ordenamiento burbuja recorre la lista repetidamente. En cada pasada compara elementos vecinos y los intercambia si el mayor está antes que el menor. Después de cada pasada el elemento mayor «sube» a su posición final, por lo que la siguiente pasada puede ser más corta.',
@@ -853,6 +854,7 @@ class Main {
         title: 'Ordenamiento por Selección',
         icon: 'bi-arrow-down-up',
         group: 'Métodos de ordenamiento',
+        viz: 'seleccion',
         lead: 'Selecciona el menor elemento de la parte no ordenada y lo coloca al frente.',
         body: [
             'El ordenamiento por selección divide la lista en una zona ordenada y otra pendiente. En cada iteración busca el menor valor de la zona pendiente y lo intercambia con el primer elemento de esa zona. El número de comparaciones siempre es n por (n - 1) entre dos.',
@@ -941,6 +943,7 @@ class Main {
         title: 'Ordenamiento Quick Sort',
         icon: 'bi-lightning-charge',
         group: 'Métodos de ordenamiento',
+        viz: 'quicksort',
         lead: 'Divide y vencerás: elige un pivote, particiona y ordena recursivamente cada parte.',
         body: [
             'Quick sort selecciona un pivote, mueve los elementos menores a su izquierda y los mayores a su derecha. Después aplica el mismo procedimiento a cada partición hasta que los subarreglos tengan un elemento o ninguno. Toda la labor de ordenación ocurre durante la partición.',
@@ -1074,6 +1077,209 @@ function complexityMarkup(topic) {
         </div>`;
 }
 
+const VIZ_SPEED = 130;
+let vizValues = createRandomValues();
+let vizTimer = null;
+let vizIterator = null;
+let vizRunning = false;
+let vizDone = false;
+
+function createRandomValues(count = 15) {
+    const values = new Set();
+    while (values.size < count) {
+        values.add(Math.floor(Math.random() * 95) + 5);
+    }
+    return [...values];
+}
+
+function shuffleValues(values) {
+    const a = values.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function* bubbleViz(values) {
+    const a = values.slice();
+    const sorted = new Set();
+    const n = a.length;
+    for (let i = 0; i < n - 1; i++) {
+        let swapped = false;
+        for (let j = 0; j < n - 1 - i; j++) {
+            yield { array: [...a], comparing: [j, j + 1], sorted: [...sorted] };
+            if (a[j] > a[j + 1]) {
+                [a[j], a[j + 1]] = [a[j + 1], a[j]];
+                swapped = true;
+                yield { array: [...a], swapping: [j, j + 1], sorted: [...sorted] };
+            }
+        }
+        sorted.add(n - 1 - i);
+        yield { array: [...a], sorted: [...sorted] };
+        if (!swapped) break;
+    }
+    for (let i = 0; i < n; i++) sorted.add(i);
+    yield { array: [...a], sorted: [...sorted] };
+}
+
+function* selectionViz(values) {
+    const a = values.slice();
+    const sorted = new Set();
+    const n = a.length;
+    for (let i = 0; i < n - 1; i++) {
+        let min = i;
+        for (let j = i + 1; j < n; j++) {
+            yield { array: [...a], comparing: [min, j], sorted: [...sorted] };
+            if (a[j] < a[min]) min = j;
+        }
+        if (min !== i) {
+            [a[i], a[min]] = [a[min], a[i]];
+            yield { array: [...a], swapping: [i, min], sorted: [...sorted] };
+        }
+        sorted.add(i);
+        yield { array: [...a], sorted: [...sorted] };
+    }
+    for (let i = 0; i < n; i++) sorted.add(i);
+    yield { array: [...a], sorted: [...sorted] };
+}
+
+function* quickViz(a, low, high, sorted) {
+    if (low > high) return;
+    const pivotValue = a[high];
+    yield { array: [...a], pivot: [high], sorted: [...sorted] };
+    let i = low;
+    for (let j = low; j < high; j++) {
+        yield { array: [...a], comparing: [j, high], pivot: [high], sorted: [...sorted] };
+        if (a[j] <= pivotValue) {
+            if (i !== j) {
+                [a[i], a[j]] = [a[j], a[i]];
+                yield { array: [...a], swapping: [i, j], pivot: [high], sorted: [...sorted] };
+            }
+            i++;
+        }
+    }
+    if (i !== high) {
+        [a[i], a[high]] = [a[high], a[i]];
+        yield { array: [...a], swapping: [i, high], sorted: [...sorted] };
+    }
+    sorted.add(i);
+    yield { array: [...a], sorted: [...sorted], pivot: [i] };
+    yield* quickViz(a, low, i - 1, sorted);
+    yield* quickViz(a, i + 1, high, sorted);
+}
+
+function createVizIterator(kind) {
+    if (kind === 'burbuja') return bubbleViz(vizValues);
+    if (kind === 'seleccion') return selectionViz(vizValues);
+    if (kind === 'quicksort') return quickViz(vizValues.slice(), 0, vizValues.length - 1, new Set());
+    return null;
+}
+
+function renderVizStep(step) {
+    const stage = document.getElementById('vizStage');
+    const values = document.getElementById('vizValues');
+    if (!stage || !values) return;
+    const max = Math.max(...step.array);
+    stage.innerHTML = step.array.map((value, i) => {
+        let state = '';
+        if (step.sorted?.includes(i)) state = 'sorted';
+        else if (step.swapping?.includes(i)) state = 'swap';
+        else if (step.comparing?.includes(i)) state = 'compare';
+        else if (step.pivot?.includes(i)) state = 'pivot';
+        const height = Math.max(8, Math.round((value / max) * 100));
+        return `<div class="viz-bar ${state}" style="height:${height}%" title="${value}"></div>`;
+    }).join('');
+    values.innerHTML = step.array.map(value => `<span>${value}</span>`).join('');
+}
+
+function updateVizControls() {
+    const play = document.getElementById('vizPlay');
+    if (!play) return;
+    if (vizRunning) play.innerHTML = '<i class="bi bi-pause-fill me-1"></i>Pausar';
+    else if (vizDone) play.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Repetir';
+    else play.innerHTML = '<i class="bi bi-play-fill me-1"></i>Iniciar';
+}
+
+function setVizStatus(text) {
+    const status = document.getElementById('vizStatus');
+    if (status) status.textContent = text;
+}
+
+function stopVizTimer() {
+    if (vizTimer) {
+        clearInterval(vizTimer);
+        vizTimer = null;
+    }
+}
+
+function stopViz() {
+    stopVizTimer();
+    vizRunning = false;
+    vizDone = false;
+    vizIterator = null;
+}
+
+function initViz() {
+    stopViz();
+    const card = document.getElementById('vizCard');
+    if (!card) return;
+    vizIterator = createVizIterator(card.dataset.viz);
+    if (!vizIterator) return;
+    renderVizStep({ array: [...vizValues], sorted: [] });
+    setVizStatus('15 elementos · listo para ordenar');
+    updateVizControls();
+}
+
+function resetViz() {
+    vizValues = shuffleValues(vizValues);
+    initViz();
+    setVizStatus('Posiciones aleatorias · nuevo ejemplo');
+}
+
+function reorderViz() {
+    vizValues = createRandomValues();
+    initViz();
+    setVizStatus('Valores aleatorios · nuevo ejemplo');
+}
+
+function stepViz() {
+    if (!vizIterator || vizDone) return;
+    const next = vizIterator.next();
+    if (next.done) {
+        vizDone = true;
+        vizRunning = false;
+        stopVizTimer();
+        setVizStatus('¡Listo! Arreglo ordenado');
+        updateVizControls();
+        return;
+    }
+    renderVizStep(next.value);
+    setVizStatus('Ordenando…');
+}
+
+function startViz() {
+    if (!document.getElementById('vizCard')) return;
+    if (!vizIterator || vizDone) initViz();
+    if (!vizIterator) return;
+    vizRunning = true;
+    updateVizControls();
+    setVizStatus('Ordenando…');
+    stopVizTimer();
+    vizTimer = setInterval(stepViz, VIZ_SPEED);
+}
+
+function toggleViz() {
+    if (vizRunning) {
+        vizRunning = false;
+        stopVizTimer();
+        setVizStatus('Pausado');
+        updateVizControls();
+    } else {
+        startViz();
+    }
+}
+
 function updateCode() {
     const block = document.getElementById('codeBlock');
     if (!block) return;
@@ -1093,6 +1299,25 @@ function renderTopic(id) {
         <button type="button" class="pager-btn" data-topic="${target}">
           <i class="bi bi-arrow-${direction === 'prev' ? 'left' : 'right'} me-1"></i>${direction === 'prev' ? 'Anterior' : 'Siguiente'}: ${TOPICS[target].title}
         </button>` : '<span></span>';
+    const vizMarkup = topic.viz ? `
+        <h2 class="section-title"><i class="bi bi-play-circle text-primary"></i>Visualización</h2>
+        <div class="viz-card" id="vizCard" data-viz="${topic.viz}">
+          <div class="viz-stage" id="vizStage" role="img" aria-label="Visualización de ${topic.title} con 15 elementos"></div>
+          <div class="viz-values" id="vizValues" aria-hidden="true"></div>
+          <div class="viz-controls">
+            <button type="button" class="viz-btn primary" id="vizPlay"><i class="bi bi-play-fill me-1"></i>Iniciar</button>
+            <button type="button" class="viz-btn" id="vizStep"><i class="bi bi-skip-forward-fill me-1"></i>Paso</button>
+            <button type="button" class="viz-btn" id="vizReset" title="Baraja las posiciones del arreglo actual"><i class="bi bi-arrow-counterclockwise me-1"></i>Reiniciar</button>
+            <button type="button" class="viz-btn" id="vizShuffle" title="Genera un nuevo arreglo aleatorio"><i class="bi bi-shuffle me-1"></i>Reordenar</button>
+            <span class="viz-status" id="vizStatus" aria-live="polite">15 elementos · listo para ordenar</span>
+          </div>
+          <div class="viz-legend">
+            <span><i class="viz-dot compare"></i>Comparando</span>
+            <span><i class="viz-dot swap"></i>Intercambio</span>
+            ${topic.viz === 'quicksort' ? '<span><i class="viz-dot pivot"></i>Pivote</span>' : ''}
+            <span><i class="viz-dot sorted"></i>Ordenado</span>
+          </div>
+        </div>` : '';
 
     document.getElementById('topicCard').innerHTML = `
         <nav aria-label="Ruta de navegación" class="mb-3">
@@ -1115,6 +1340,8 @@ function renderTopic(id) {
         </div>
 
         ${complexityMarkup(topic)}
+
+        ${vizMarkup}
 
         <h2 class="section-title"><i class="bi bi-code-slash text-primary"></i>Ejemplo en ${LANGUAGES[currentLang].label}</h2>
         <div class="code-card">
@@ -1142,6 +1369,7 @@ function renderTopic(id) {
         else btn.removeAttribute('aria-current');
     });
     document.title = `${topic.title} | Tutorial de Estructuras de Datos | UPB`;
+    initViz();
 }
 
 function setLanguage(lang) {
@@ -1186,6 +1414,22 @@ document.addEventListener('click', async event => {
     const langBtn = event.target.closest('[data-lang]');
     if (langBtn) {
         setLanguage(langBtn.dataset.lang);
+        return;
+    }
+    if (event.target.closest('#vizPlay')) {
+        toggleViz();
+        return;
+    }
+    if (event.target.closest('#vizStep')) {
+        stepViz();
+        return;
+    }
+    if (event.target.closest('#vizReset')) {
+        resetViz();
+        return;
+    }
+    if (event.target.closest('#vizShuffle')) {
+        reorderViz();
         return;
     }
     if (event.target.closest('#copyBtn')) {
