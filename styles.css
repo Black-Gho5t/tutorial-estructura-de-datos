@@ -315,9 +315,9 @@
     [data-bs-theme="dark"] .complexity-table code { color: #8ed8ff; }
 
     .viz-card {
-      border: 1px solid rgba(167, 139, 250, .2);
+      border: 1px solid rgba(96, 165, 250, .24);
       border-radius: 12px;
-      background: linear-gradient(180deg, rgba(139, 92, 246, .12), rgba(139, 92, 246, .025));
+      background: rgba(23, 48, 94, .32);
       padding: 14px;
     }
     .viz-stage {
@@ -327,28 +327,29 @@
       height: 190px;
       padding: 12px 8px 0;
       border-radius: 9px;
-      background: rgba(17, 10, 38, .6);
-      border: 1px solid rgba(255, 255, 255, .06);
+      background: #081426;
+      border: 1px solid rgba(96, 165, 250, .14);
     }
     .viz-bar {
       flex: 1;
       min-width: 0;
       border-radius: 3px 3px 0 0;
-      background-color: #a78bfa;
-      box-shadow: inset 0 5px 0 rgba(255, 255, 255, .22);
-      transition: height .32s cubic-bezier(.22, 1, .36, 1), background-color .28s ease, box-shadow .28s ease;
+      background-color: #3b82f6;
+      transition: height .32s cubic-bezier(.22, 1, .36, 1), background-color .28s ease;
     }
-    .viz-bar.compare { background-color: #fbbf24; }
-    .viz-bar.swap { background-color: #fb7185; }
-    .viz-bar.pivot { background-color: #2dd4bf; }
-    .viz-bar.sorted { background-color: #a3e635; }
+    .viz-bar.compare { background-color: #93c5fd; }
+    .viz-bar.swap { background-color: #1d4ed8; }
+    .viz-bar.pivot { background-color: #22d3ee; }
+    .viz-bar.sorted { background-color: #a5f3fc; }
     .viz-values { display: flex; gap: 4px; padding: 6px 8px 0; }
     .viz-values span {
       flex: 1;
       min-width: 0;
       text-align: center;
-      font-size: .58rem;
-      color: var(--ink-soft);
+      font-size: .72rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #bfdbfe;
       font-variant-numeric: tabular-nums;
       transition: color .28s ease;
     }
@@ -364,18 +365,18 @@
       font-weight: 600;
       transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
     }
-    .viz-btn:hover { background: rgba(139, 92, 246, .16); }
+    .viz-btn:hover { background: rgba(59, 130, 246, .16); }
     .viz-btn:active { transform: scale(.97); }
-    .viz-btn.primary { background: #7c3aed; border-color: transparent; color: #fff; }
-    .viz-btn.primary:hover { background: #6d28d9; }
+    .viz-btn.primary { background: #2563eb; border-color: transparent; color: #fff; }
+    .viz-btn.primary:hover { background: #1d4ed8; }
     .viz-status { margin-left: auto; font-size: .78rem; color: var(--ink-soft); }
     .viz-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: .74rem; color: var(--ink-soft); }
     .viz-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .viz-dot { width: 9px; height: 9px; border-radius: 2px; background: #a78bfa; }
-    .viz-dot.compare { background: #fbbf24; }
-    .viz-dot.swap { background: #fb7185; }
-    .viz-dot.pivot { background: #2dd4bf; }
-    .viz-dot.sorted { background: #a3e635; }
+    .viz-dot { width: 9px; height: 9px; border-radius: 2px; background: #3b82f6; }
+    .viz-dot.compare { background: #93c5fd; }
+    .viz-dot.swap { background: #1d4ed8; }
+    .viz-dot.pivot { background: #22d3ee; }
+    .viz-dot.sorted { background: #a5f3fc; }
 
     .code-card {
       border-radius: 13px;
@@ -571,7 +572,7 @@
       .pager-btn { flex: 1 1 130px; }
       .viz-stage { height: 150px; gap: 3px; padding: 10px 6px 0; }
       .viz-values { gap: 3px; padding: 5px 6px 0; }
-      .viz-values span { font-size: .5rem; }
+      .viz-values span { font-size: .62rem; }
       .viz-status { margin-left: 0; width: 100%; }
     }
 

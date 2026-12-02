@@ -752,7 +752,7 @@ System.out.println(Arrays.toString(objetos));`
     },
     burbuja: {
         title: 'Ordenamiento en Burbuja',
-        icon: 'bi-bubble',
+        icon: 'bi-chat-dots',
         group: 'Métodos de ordenamiento',
         viz: 'burbuja',
         lead: 'Compara pares vecinos e intercambia los que estén en orden incorrecto.',
