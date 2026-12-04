@@ -7,6 +7,7 @@ const LANGUAGES = {
 
 const GROUPS = [
     { title: 'Menú', items: ['inicio'] },
+    
     { title: 'Estructuras de datos', items: ['estructuras', 'tuplas', 'conjuntos', 'pilas', 'colas', 'listas', 'hash', 'arboles', 'grafos'] },
     { title: 'Métodos de ordenamiento', items: ['ordenamiento', 'burbuja', 'seleccion', 'quicksort'] }
 ];
